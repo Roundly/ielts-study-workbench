@@ -1,0 +1,227 @@
+'use strict';
+
+const element = id => document.getElementById(id);
+const storageKey = 'ielts-study-workbench.v1';
+const player = element('player');
+const localAudio = new Map();
+const blind = new Set();
+const drafts = new Map();
+let current;
+let onlyMisses = false;
+let persistent = true;
+
+function notify(message = '') {
+  element('notice').textContent = message;
+  element('notice').hidden = !message;
+}
+
+function storageWarning() {
+  element('storage').textContent = '浏览器存储不可用，本轮记录只在当前页面有效。请在关闭前导出复盘。';
+}
+
+function restore() {
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved) {
+      const items = JSON.parse(saved);
+      if (!Array.isArray(items) || !items.length || !items.every(c => c && Array.isArray(c.history))) {
+        throw new Error('Invalid practice data');
+      }
+      return items;
+    }
+  } catch {
+    persistent = false;
+    storageWarning();
+  }
+  return Practice.examples();
+}
+
+let cards = restore();
+
+function save() {
+  if (!persistent) return;
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(cards));
+  } catch {
+    storageWarning();
+    notify('本次保存未完成，请导出复盘。');
+  }
+}
+
+function visibleCards() {
+  return onlyMisses ? cards.filter(Practice.pending) : cards;
+}
+
+function updateList() {
+  const stats = Practice.summary(cards);
+  element('summary').textContent = '已答 ' + stats.done + ' / ' + cards.length +
+    '　首次答对 ' + stats.firstRight + '　待重做 ' + stats.misses.length;
+  element('export').disabled = stats.done === 0;
+  element('pending').disabled = !stats.misses.length;
+  element('everything').setAttribute('aria-pressed', String(!onlyMisses));
+  element('pending').setAttribute('aria-pressed', String(onlyMisses));
+  const list = element('list');
+  list.replaceChildren();
+  for (const card of visibleCards()) {
+    const button = document.createElement('button');
+    const name = document.createElement('span');
+    const state = document.createElement('small');
+    name.textContent = Practice.label(card);
+    if (blind.has(card.id)) state.textContent = '重做中';
+    else if (!card.history.length) state.textContent = '未作答';
+    else state.textContent = Practice.pending(card) ? '待重做' : '已答对';
+    button.setAttribute('aria-current', String(card === current));
+    button.append(name, state);
+    button.addEventListener('click', () => show(card));
+    list.append(button);
+  }
+}
+
+function configureAudio() {
+  player.pause();
+  player.removeAttribute('src');
+  element('sound').hidden = current.skill !== 'listening';
+  if (element('sound').hidden) return;
+  const source = current.audio || localAudio.get(current.id);
+  element('attach').hidden = Boolean(current.audio);
+  element('media').value = '';
+  player.hidden = !source;
+  if (source) player.src = source;
+  element('audio-note').textContent = current.audio ? '自编听力 · 合成语音' :
+    '音频仅关联本题，本次打开期间可用。';
+}
+
+function show(card) {
+  current = card;
+  updateList();
+  const last = Practice.latest(card);
+  const checking = Boolean(last && !blind.has(card.id));
+  element('section').textContent = Practice.label(card) + ' · ' + card.type;
+  element('round').textContent = checking ? '已核对' : last ? '第 ' + card.history.length + ' 次重做' : '首次作答';
+  element('passage').hidden = !card.context;
+  element('passage').textContent = card.context || '';
+  element('question').textContent = card.prompt;
+  element('respond').hidden = checking;
+  element('review').hidden = !checking;
+  element('answer').value = drafts.get(card.id) || '';
+  configureAudio();
+  if (!checking) return;
+
+  element('verdict').textContent = last.correct ? '回答正确' : '再看看证据';
+  element('verdict').classList.toggle('missed', !last.correct);
+  element('correction').textContent = '你的答案　' + last.answer + '　·　参考答案　' +
+    card.expected.split('|').join(' / ');
+  element('explanation').textContent = card.seconds == null ? '' : '回听位置　' + card.seconds + ' 秒';
+  element('replay').hidden = card.seconds == null || player.hidden;
+  element('tag').value = card.tag || '';
+  element('evidence').value = card.evidence || '';
+  element('history').replaceChildren();
+  card.history.forEach((entry, i) => {
+    const item = document.createElement('li');
+    item.textContent = (i ? '重做 ' + i : '首次') + '　' + entry.answer + (entry.correct ? '　✓' : '　×');
+    element('history').append(item);
+  });
+}
+
+function filter(misses) {
+  notify();
+  onlyMisses = misses;
+  const list = visibleCards();
+  show(list.includes(current) ? current : list[0]);
+}
+
+element('everything').onclick = () => filter(false);
+element('pending').onclick = () => filter(true);
+
+element('answer').oninput = event => {
+  drafts.set(current.id, event.target.value);
+};
+
+element('respond').onsubmit = event => {
+  event.preventDefault();
+  const value = element('answer').value.trim();
+  if (!value) return notify('请先填写答案。');
+  notify();
+  current.history.push(Practice.attempt(value, current.expected));
+  drafts.delete(current.id);
+  blind.delete(current.id);
+  if (onlyMisses && !Practice.pending(current)) onlyMisses = false;
+  save();
+  show(current);
+};
+
+function keepNotes() {
+  current.tag = element('tag').value.trim();
+  current.evidence = element('evidence').value.trim();
+  save();
+}
+
+element('notes').oninput = keepNotes;
+element('notes').onsubmit = event => {
+  event.preventDefault();
+  notify(persistent ? '笔记已保存。' : '笔记已更新，请在关闭页面前导出。');
+  keepNotes();
+};
+
+element('retry').onclick = () => {
+  notify();
+  blind.add(current.id);
+  show(current);
+  element('answer').focus();
+};
+
+element('next').onclick = () => {
+  notify();
+  const list = visibleCards();
+  show(list[(list.indexOf(current) + 1) % list.length]);
+  element('question').focus();
+};
+
+element('media').onchange = event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (localAudio.has(current.id)) URL.revokeObjectURL(localAudio.get(current.id));
+  localAudio.set(current.id, URL.createObjectURL(file));
+  configureAudio();
+  element('replay').hidden = current.seconds == null;
+};
+
+element('replay').onclick = async () => {
+  try {
+    if (current.seconds >= player.duration) return notify('回听位置超出音频长度，请检查导入的秒数。');
+    player.currentTime = current.seconds;
+    await player.play();
+  } catch {
+    notify('请检查音频格式，并尝试在播放器内播放。');
+  }
+};
+
+element('import').onclick = () => element('file').click();
+element('file').onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  event.target.value = '';
+  try {
+    if (file.size > 1024 * 1024) throw new Error('CSV 大于 1 MiB，请分批导入。');
+    const content = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+    const added = Practice.importCards(content, cards);
+    cards.push(...added);
+    onlyMisses = false;
+    notify('已导入 ' + added.length + ' 题。');
+    save();
+    show(added[0]);
+  } catch (error) {
+    notify(error instanceof TypeError ? '请使用 UTF-8 编码的 CSV。' : error.message);
+  }
+};
+
+element('export').onclick = () => {
+  const text = Practice.markdown(cards);
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([text], { type: 'text/markdown;charset=utf-8' }));
+  link.download = 'study-review-' + new Date().toISOString().slice(0, 10) + '.md';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+
+show(cards.find(card => !card.history.length) || cards.find(Practice.pending) || cards[0]);

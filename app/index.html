@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>雅思听读复盘 · Study Workbench</title>
+  <link rel="stylesheet" href="desk.css">
+  <script defer src="practice.js"></script>
+  <script defer src="desk.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><span class="book" aria-hidden="true"></span>雅思复盘台</div>
+      <div class="actions">
+        <button id="import">导入 CSV</button>
+        <input hidden id="file" type="file" accept=".csv,text/csv">
+        <button id="export" class="primary">导出复盘 ↓</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <h1>听读练习</h1>
+      <span id="summary" aria-live="polite"></span>
+    </div>
+    <p id="notice" role="status" hidden></p>
+    <div class="desk">
+      <aside>
+        <div class="filters" aria-label="选择练习范围">
+          <button id="everything" aria-pressed="true">全部</button>
+          <button id="pending" aria-pressed="false">待重做</button>
+        </div>
+        <nav aria-label="题目列表" id="list"></nav>
+        <a download href="template.csv">下载导入示例 ↓</a>
+      </aside>
+      <article>
+        <div class="row"><strong id="section"></strong><span id="round"></span></div>
+        <p id="passage" lang="en" hidden></p>
+        <div id="sound" hidden>
+          <audio id="player" controls preload="metadata"></audio>
+          <label id="attach" hidden>选择本地音频
+            <input id="media" type="file" accept="audio/*">
+          </label>
+          <p id="audio-note"></p>
+        </div>
+        <h2 id="question" tabindex="-1" lang="en"></h2>
+        <form id="respond">
+          <label for="answer">你的答案</label>
+          <div class="answer-line">
+            <input id="answer" maxlength="240" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+            <button class="primary" type="submit">提交核对</button>
+          </div>
+        </form>
+        <div id="review" hidden>
+          <h3 id="verdict"></h3>
+          <p id="correction"></p>
+          <p id="explanation"></p>
+          <button id="replay" hidden>回听证据</button>
+          <form id="notes">
+            <label for="tag">错因或提醒</label>
+            <input id="tag" maxlength="60" placeholder="例如，比较方向、单复数">
+            <label for="evidence">原文依据或回听笔记</label>
+            <textarea id="evidence" rows="2" maxlength="1000"></textarea>
+            <div class="row">
+              <button type="submit">保存笔记</button>
+              <button type="button" id="retry">闭卷重做</button>
+              <button type="button" id="next" class="primary">下一题 →</button>
+            </div>
+          </form>
+          <details>
+            <summary>作答记录</summary>
+            <ol id="history"></ol>
+          </details>
+        </div>
+      </article>
+    </div>
+    <footer id="storage">记录保存在当前浏览器。更换设备或清理浏览器数据前，请导出复盘。</footer>
+  </main>
+</body>
+</html>
