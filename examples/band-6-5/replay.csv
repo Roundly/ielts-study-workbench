@@ -1,0 +1,5 @@
+id,skill,section,type,prompt,expected,answer,context,tag,evidence,seconds
+case-L1,listening,S3,人物匹配,Who will draw the map for the field trip? A. Tom   B. Mia,B|Mia,A,,最终分工,Tom 接受采访农户的任务。Mia 最后明确接下画图任务。第一句只是原计划。,3
+case-L2,listening,S4,取词填空,The largest change was in the amount of _____ in the soil. Write ONE WORD.,moisture,soil moisture,,取词范围,空格后已有 in the soil。只需填 moisture。注意 however 后强调的观测结果。,12
+case-R1,reading,P1,判断题,More visitors arrived by bus than by bicycle. (TRUE / FALSE / NOT GIVEN),FALSE,TRUE,The survey recorded 38 visitors travelling by bike and 21 by bus.,比较方向,原文 38 人骑车而 21 人坐公交。比较的是公交车人数是否更多。,
+case-R2,reading,P2,人物匹配,Who suggested extending the opening hours? A. Dana   B. Rui,B|Rui,A,Dana recommended more seats. Rui wanted the centre to stay open until eight. Dana then agreed with the idea.,人物归属,提出延时的是 Rui。Dana 随后同意了这个建议。,
