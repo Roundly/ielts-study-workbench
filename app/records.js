@@ -24,6 +24,10 @@ const Records = (() => {
     check(text(card.tag, 60) && text(card.evidence, 1000));
     check(card.context === undefined || text(card.context));
     check(card.seconds == null || (listening && Number.isInteger(card.seconds) && card.seconds >= 0 && card.seconds <= 99999));
+    check(card.endSeconds == null || (card.seconds != null && Number.isInteger(card.endSeconds) &&
+      card.endSeconds > card.seconds && card.endSeconds <= 99999));
+    check(card.paragraph == null || (reading && text(card.paragraph, 80)));
+    check(card.figure == null || (text(card.figure) && practice.validImage(card.figure)));
     const original = demo.get(card.id);
     check(card.audio === original?.audio, '备份中的音频路径无效。');
     if (original) {
@@ -35,6 +39,7 @@ const Records = (() => {
       check(entry && text(entry.answer, 240) && entry.answer.trim());
       check(text(entry.at) && Number.isFinite(Date.parse(entry.at)));
       check(typeof entry.correct === 'boolean');
+      check(entry.elapsed == null || (Number.isSafeInteger(entry.elapsed) && entry.elapsed >= 0));
     }
     return card;
   }
@@ -101,7 +106,7 @@ const Records = (() => {
           continue;
         }
         if (isPractice && next.history.length > prev.history.length &&
-            ['skill', 'section', 'prompt', 'expected', 'type', 'context', 'tag', 'evidence', 'seconds']
+            ['skill', 'section', 'prompt', 'expected', 'type', 'context', 'tag', 'evidence', 'seconds', 'endSeconds', 'paragraph', 'figure']
               .every(key => next[key] === prev[key]) &&
             prev.history.every((answer, i) => JSON.stringify(answer) === JSON.stringify(next.history[i]))) {
           prev.history = next.history;

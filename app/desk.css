@@ -106,3 +106,5 @@ dialog p { margin-bottom: 16px; }
   #next { margin-left: 0; }
   .bar { flex-wrap: wrap; }
 }
+#breakdown, #question { white-space: pre-line; }
+article img { max-width: 100%; display: block; margin: 16px auto; }

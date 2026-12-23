@@ -7,6 +7,8 @@ const player = element('player');
 const localAudio = new Map();
 const blind = new Set();
 const drafts = new Map();
+const images = new Map();
+let started;
 let current;
 let onlyMisses = false;
 let persistent = true;
@@ -61,6 +63,7 @@ function visibleCards() {
 
 function updateList() {
   const stats = Practice.summary(cards);
+  element('breakdown').textContent = Practice.breakdown(cards).join('\n') || '提交答案后显示。';
   element('summary').textContent = '已答 ' + stats.done + ' / ' + cards.length +
     '　首次答对 ' + stats.firstRight + '　待重做 ' + stats.misses.length;
   element('export').disabled = stats.done === 0;
@@ -86,7 +89,9 @@ function updateList() {
 
 function configureAudio() {
   player.pause();
+  player.ontimeupdate = null;
   player.removeAttribute('src');
+  player.load();
   element('sound').hidden = current.skill !== 'listening';
   if (element('sound').hidden) return;
   const source = current.audio || localAudio.get(current.id);
@@ -95,7 +100,7 @@ function configureAudio() {
   player.hidden = !source;
   if (source) player.src = source;
   element('audio-note').textContent = current.audio ? '自编听力 · 合成语音' :
-    '音频仅关联本题，本次打开期间可用。';
+    source ? '音频仅关联本题，本次打开期间可用。' : '尚未关联音频，请选择本机文件或先跳过。';
 }
 
 function show(card) {
@@ -118,14 +123,23 @@ function show(card) {
   element('respond').hidden = checking;
   element('review').hidden = !checking;
   element('answer').value = drafts.get(card.id) || '';
+  element('answer').placeholder = card.type === '多选' ? '例如 A+C，顺序不限' : '';
+  element('illustration').hidden = !card.figure;
+  element('picture').value = '';
+  element('image').hidden = !images.has(card.id);
+  element('image').removeAttribute('src');
+  if (images.has(card.id)) element('image').src = images.get(card.id);
+  element('missing').textContent = (images.has(card.id) ? '已关联 ' : '缺少题图，请选择 ') + (card.figure || '');
   configureAudio();
+  started = performance.now();
   if (!checking) return;
 
   element('verdict').textContent = last.correct ? '回答正确' : '再看看证据';
   element('verdict').classList.toggle('missed', !last.correct);
   element('correction').textContent = '你的答案　' + last.answer + '　·　参考答案　' +
     card.expected.split('|').join(' / ');
-  element('explanation').textContent = card.seconds == null ? '' : '回听位置　' + card.seconds + ' 秒';
+  element('explanation').textContent = card.paragraph ? '证据段落　' + card.paragraph :
+    card.seconds == null ? '' : '回听位置　' + card.seconds + (card.endSeconds ? '–' + card.endSeconds : '') + ' 秒';
   element('replay').hidden = card.seconds == null || player.hidden;
   element('tag').value = card.tag || '';
   element('evidence').value = card.evidence || '';
@@ -156,7 +170,7 @@ element('respond').onsubmit = event => {
   const value = element('answer').value.trim();
   if (!value) return notify('请先填写答案。');
   notify();
-  current.history.push(Practice.attempt(value, current.expected));
+  current.history.push(Practice.attempt(value, current.expected, current.type, Math.round((performance.now() - started) / 1000)));
   drafts.delete(current.id);
   blind.delete(current.id);
   if (onlyMisses && !Practice.pending(current)) onlyMisses = false;
@@ -191,6 +205,18 @@ element('next').onclick = () => {
   element('question').focus();
 };
 
+element('picture').onchange = event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (file.name !== current.figure || !Practice.validImage(file.name)) return notify('文件名与题图不符。');
+  if (images.has(current.id)) URL.revokeObjectURL(images.get(current.id));
+  images.set(current.id, URL.createObjectURL(file));
+  element('image').src = images.get(current.id);
+  element('image').hidden = false;
+  element('missing').textContent = '已关联 ' + file.name;
+  notify();
+};
+
 element('media').onchange = event => {
   const file = event.target.files[0];
   if (!file) return;
@@ -202,8 +228,15 @@ element('media').onchange = event => {
 
 element('replay').onclick = async () => {
   try {
-    if (current.seconds >= player.duration) return notify('回听位置超出音频长度，请检查导入的秒数。');
-    player.currentTime = current.seconds;
+    const range = Practice.interval(current, player.duration);
+    if (!range) return notify('请等待音频加载，或检查回听区间是否超出长度。');
+    player.currentTime = range[0];
+    player.ontimeupdate = () => {
+      if (player.currentTime >= range[1]) {
+        player.pause();
+        player.ontimeupdate = null;
+      }
+    };
     await player.play();
   } catch {
     notify('请检查音频格式，并尝试在播放器内播放。');
@@ -285,6 +318,8 @@ element('remove').onclick = () => {
   data.cards = remaining;
   if (localAudio.has(current.id)) URL.revokeObjectURL(localAudio.get(current.id));
   localAudio.delete(current.id);
+  if (images.has(current.id)) URL.revokeObjectURL(images.get(current.id));
+  images.delete(current.id);
   drafts.delete(current.id);
   blind.delete(current.id);
   scope(true);

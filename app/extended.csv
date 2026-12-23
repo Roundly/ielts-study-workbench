@@ -1,0 +1,3 @@
+id,skill,section,type,prompt,expected,answer,context,tag,evidence,seconds,paragraph,endSeconds,figure
+park-1,reading,P1,多选,Which TWO facilities are free? A lockers / B towels / C showers,A+C,,B. Lockers and showers are free. Towels cost two pounds.,并列,收费的只有毛巾。,,B,,
+map-1,listening,S2,地点填空,Where is the café?,north,,,方位,演示缺图和音频边界。请换用自己的素材。,1,,4,map.png

@@ -57,6 +57,11 @@
           <p id="audio-note"></p>
         </div>
         <h2 id="question" tabindex="-1" lang="en"></h2>
+        <div id="illustration" hidden>
+          <label for="picture" id="missing"></label>
+          <input id="picture" type="file" accept="image/png,image/jpeg,image/webp">
+          <img id="image" hidden alt="本题配图">
+        </div>
         <form id="respond">
           <label for="answer">你的答案</label>
           <div class="answer-line">
@@ -87,6 +92,7 @@
         </div>
       </article>
     </div>
+    <details><summary>各题型首答正确率和用时</summary><p id="breakdown"></p></details>
     <footer id="storage">记录保存在当前浏览器。更换入口、设备或清除数据前，请备份 JSON。个人音频需要重新选择。</footer>
     <dialog id="preview" aria-labelledby="preview-title">
       <h2 id="preview-title">恢复前核对</h2>
