@@ -108,3 +108,18 @@ dialog p { margin-bottom: 16px; }
 }
 #breakdown, #question { white-space: pre-line; }
 article img { max-width: 100%; display: block; margin: 16px auto; }
+
+.tabs { margin: 24px 0 16px; gap: 6px; }
+.tabs button { border: 0; background: transparent; padding: 9px 18px; }
+.tabs button[aria-pressed=true] { background: var(--green); color: white; }
+.panel .heading { margin-top: 20px; }
+.stack { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.stack > * { margin: 0; min-width: 0; }
+.muted { color: var(--soft); font-size: 14px; }
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+input[type=checkbox] { width: auto; margin-right: 8px; accent-color: var(--green); }
+.accent { color: var(--green); font-weight: 700; }
+@media (max-width: 760px) {
+  .cols { grid-template-columns: minmax(0,1fr); }
+  .tabs button { padding: 8px 12px; }
+}

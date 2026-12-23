@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>雅思听读复盘 · Study Workbench</title>
+  <title>雅思四科复盘 · Study Workbench</title>
   <link rel="stylesheet" href="desk.css">
   <script defer src="practice.js"></script>
   <script defer src="records.js"></script>
+  <script defer src="words.js"></script>
   <script defer src="desk.js"></script>
 </head>
 <body>
@@ -25,11 +26,16 @@
     </div>
   </header>
   <main class="wrap">
+    <div class="tabs actions" aria-label="学习模块">
+      <button data-view="practice" aria-pressed="true">听读</button>
+      <button data-view="words" aria-pressed="false">词汇</button>
+    </div>
+    <p id="notice" role="status" hidden></p>
+    <section id="practice" class="panel">
     <div class="heading">
       <h1>听读练习</h1>
       <span id="summary" aria-live="polite"></span>
     </div>
-    <p id="notice" role="status" hidden></p>
     <div class="desk">
       <aside>
         <label for="scope">练习范围</label>
@@ -75,6 +81,7 @@
           <p id="explanation"></p>
           <button id="replay" hidden>回听证据</button>
           <form id="notes">
+            <button type="button" id="collect">从这道题收词 →</button>
             <label for="tag">错因或提醒</label>
             <input id="tag" maxlength="60" placeholder="例如，比较方向、单复数">
             <label for="evidence">原文依据或回听笔记</label>
@@ -93,6 +100,33 @@
       </article>
     </div>
     <details><summary>各题型首答正确率和用时</summary><p id="breakdown"></p></details>
+    </section>
+    <section id="words" class="panel" hidden>
+      <div class="heading"><h1>个人词库</h1></div>
+      <div class="desk">
+        <form id="add-word" class="stack">
+          <label>科目<select id="mode"><option value="reading">阅读 · 识义</option><option value="listening">听力 · 拼写</option></select></label>
+          <label>英文<input required id="english" maxlength="80" placeholder="volunteer"></label>
+          <label>中文<input required id="meaning" maxlength="100" placeholder="志愿者"></label>
+          <span class="muted" id="source"></span>
+          <button class="primary">加入词库</button>
+        </form>
+        <article class="stack">
+          <p id="word-summary"></p>
+          <div class="actions"><button id="due">到期复习</button><button id="all-words">全部练一遍</button></div>
+          <div id="quiz" class="stack" hidden>
+            <h2 id="cue"></h2>
+            <button id="speak">播放本机英语发音</button>
+            <div class="cols" id="options"></div>
+            <form class="answer-line" id="spell"><input aria-label="拼写" required maxlength="80" autocomplete="off" spellcheck="false" id="typed"><button>检查</button></form>
+            <button id="reveal">查看释义 · 暂不计分</button>
+            <p class="accent" role="status" id="feedback"></p>
+            <button class="primary" id="advance">下一词</button>
+          </div>
+          <details id="vocab-list"><summary>查看词条与来源</summary><ol id="lexicon"></ol></details>
+        </article>
+      </div>
+    </section>
     <footer id="storage">记录保存在当前浏览器。更换入口、设备或清除数据前，请备份 JSON。个人音频需要重新选择。</footer>
     <dialog id="preview" aria-labelledby="preview-title">
       <h2 id="preview-title">恢复前核对</h2>

@@ -326,3 +326,30 @@ element('remove').onclick = () => {
 };
 
 scope(data.cards.some(card => !Records.isDemo(card)));
+
+function go(view) {
+  notify();
+  player.pause();
+  if (view === 'practice') started = performance.now();
+  for (const tab of document.querySelectorAll('[data-view]')) {
+    const active = tab.dataset.view === view;
+    element(tab.dataset.view).hidden = !active;
+    tab.setAttribute('aria-pressed', String(active));
+  }
+  for (const id of ['import', 'export']) element(id).hidden = view !== 'practice';
+  document.dispatchEvent(new CustomEvent('viewchange', { detail: view }));
+}
+
+function dateKey(date = new Date(), offset = 0) {
+  const value = new Date(date);
+  value.setDate(value.getDate() + offset);
+  return [value.getFullYear(), String(value.getMonth() + 1).padStart(2, '0'),
+    String(value.getDate()).padStart(2, '0')].join('-');
+}
+
+function uid() {
+  return Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8,'0')).join('');
+}
+
+for (const tab of document.querySelectorAll('[data-view]')) tab.onclick = () => go(tab.dataset.view);
+document.dispatchEvent(new Event('workbench-ready'));
