@@ -11,6 +11,7 @@
   <script defer src="words.js"></script>
   <script defer src="writing.js"></script>
   <script defer src="speaking.js"></script>
+  <script defer src="topics.js"></script>
   <script defer src="desk.js"></script>
 </head>
 <body>
@@ -33,6 +34,7 @@
       <button data-view="words" aria-pressed="false">词汇</button>
       <button data-view="writing" aria-pressed="false">写作</button>
       <button data-view="speaking" aria-pressed="false">口语</button>
+      <button data-view="topics" aria-pressed="false">题季</button>
     </div>
     <p id="notice" role="status" hidden></p>
     <section id="practice" class="panel">
@@ -186,6 +188,24 @@
           </div>
           <label>作答或可选转写<textarea id="transcript" rows="4" maxlength="12000" placeholder="可手动输入，或粘贴已有转写"></textarea></label>
           <label>复盘与改写<textarea id="critique" rows="3" maxlength="6000" placeholder="哪句有重复或停顿？试着用一句主张和一个细节替代。"></textarea></label>
+        </article>
+      </div>
+    </section>
+    <section id="topics" class="panel" hidden>
+      <div class="heading"><h1>当季口语话题</h1></div>
+      <div class="desk">
+        <aside class="stack">
+          <a href="topics.csv" download>下载自编示例 CSV ↓</a>
+          <label>导入话题表<input id="topic-file" type="file" accept=".csv,text/csv"></label>
+          <label>题季<select id="season"></select></label>
+          <label>地区<select id="area"></select></label>
+          <label>搜索题目或主题<input id="topic-search" type="search" maxlength="80"></label>
+          <p id="topic-count" class="muted" role="status"></p>
+        </aside>
+        <article class="stack">
+          <p>题季和来源由导入者提供。「字段齐全」仅表示信息完整，仍需自行核对原文。切换筛选会保留练习记录。</p>
+          <div id="topics-list" class="stack"></div>
+          <button id="more-topics" hidden>再显示 30 条</button>
         </article>
       </div>
     </section>

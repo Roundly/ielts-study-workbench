@@ -83,7 +83,7 @@ else {
       if (!blob) {
         try { blob = await Speaking.media(item.id); } catch { /* allow relinking */ }
       }
-      if (active !== item || busy) return;
+      if (active !== item || busy || !$('listen')) return;
       if (!blob) {
         status('本机没有录音 ' + item.id + '，可重新选择已下载的文件。');
         $('relink').hidden = false;

@@ -1,0 +1,4 @@
+id,start,end,region,part,topic,question,kind,url,published,checked,verdict
+sample-one,2026-09-01,2026-12-31,通用,1,城市公园,How often do you visit a park?,自编,,,,
+sample-two,2026-09-01,2026-12-31,通用,2,安静地点,Describe a park where you went to relax. Say when you went and what made it relaxing.,自编,,,,
+sample-three,2026-09-01,2026-12-31,通用,3,公共空间,How should cities pay for public green spaces?,自编,,,,

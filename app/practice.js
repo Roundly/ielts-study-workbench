@@ -234,7 +234,7 @@ const Practice = (() => {
     return lines.join('\n');
   }
 
-  return { interval, validImage, breakdown, examples, latest, pending, label, summary, attempt, importCards, markdown };
+  return { parseCSV, interval, validImage, breakdown, examples, latest, pending, label, summary, attempt, importCards, markdown };
 })();
 
 if (typeof module !== 'undefined') module.exports = Practice;
