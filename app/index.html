@@ -10,6 +10,7 @@
   <script defer src="records.js"></script>
   <script defer src="words.js"></script>
   <script defer src="writing.js"></script>
+  <script defer src="speaking.js"></script>
   <script defer src="desk.js"></script>
 </head>
 <body>
@@ -17,7 +18,7 @@
     <div class="wrap bar">
       <div class="brand"><span class="book" aria-hidden="true"></span>雅思复盘台</div>
       <div class="actions">
-        <button id="backup">备份 JSON</button>
+        <button id="backup">备份 JSON（不含媒体）</button>
         <button id="restore">恢复备份</button>
         <input hidden id="json" type="file" accept=".json,application/json">
         <button id="import">导入 CSV</button>
@@ -31,6 +32,7 @@
       <button data-view="practice" aria-pressed="true">听读</button>
       <button data-view="words" aria-pressed="false">词汇</button>
       <button data-view="writing" aria-pressed="false">写作</button>
+      <button data-view="speaking" aria-pressed="false">口语</button>
     </div>
     <p id="notice" role="status" hidden></p>
     <section id="practice" class="panel">
@@ -157,7 +159,37 @@
         </article>
       </div>
     </section>
-    <footer id="storage">记录保存在当前浏览器。更换入口、设备或清除数据前，请备份 JSON。个人音频需要重新选择。</footer>
+    <section id="speaking" class="panel" hidden>
+      <div class="heading"><h1>串题与重答</h1></div>
+      <div class="desk">
+        <aside class="stack">
+          <label>练习阶段<select id="part"><option value="1">Part 1 · 简答</option><option value="2">Part 2 · 长答</option><option value="3">Part 3 · 讨论</option></select></label>
+          <p class="muted">可替换自编问题。试着用同一次图书馆经历回答三问。</p>
+          <div class="actions"><button id="prep" hidden>准备 60 秒</button><button id="time-talk">回答计时</button></div>
+          <h2 id="talk-clock" role="timer"></h2>
+          <label>回听或继续练习<select id="takes"></select></label>
+          <button id="retry-talk">保留原答，再答一次</button>
+        </aside>
+        <article class="stack">
+          <label>问题<textarea id="ask" rows="2" maxlength="1500"></textarea></label>
+          <label>串题线索<textarea id="thread" rows="2" maxlength="3000" placeholder="同一段经历在不同问题里，哪些细节要换？"></textarea></label>
+          <div class="actions">
+            <button id="record" class="primary">开始录音</button>
+            <button id="stop-record" disabled>停止并保存</button>
+            <button id="text-take">保存文字回答</button>
+          </div>
+          <p id="mic-status" role="status" class="muted">录音只保存在本机。JSON 仅含文字和录音编号，换设备前请逐条下载。</p>
+          <audio id="listen" controls hidden></audio>
+          <div class="actions">
+            <a id="get-audio" hidden>下载本条录音 ↓</a>
+            <label id="relink" hidden>重新关联本条音频<input id="take-file" type="file" accept="audio/*"></label>
+          </div>
+          <label>作答或可选转写<textarea id="transcript" rows="4" maxlength="12000" placeholder="可手动输入，或粘贴已有转写"></textarea></label>
+          <label>复盘与改写<textarea id="critique" rows="3" maxlength="6000" placeholder="哪句有重复或停顿？试着用一句主张和一个细节替代。"></textarea></label>
+        </article>
+      </div>
+    </section>
+    <footer id="storage">记录保存在当前浏览器。更换入口、设备或清除数据前，请备份 JSON。题图、听力原音和口语录音需另行保管。</footer>
     <dialog id="preview" aria-labelledby="preview-title">
       <h2 id="preview-title">恢复前核对</h2>
       <p id="counts"></p>
