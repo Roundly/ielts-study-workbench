@@ -1,7 +1,8 @@
 'use strict';
 
 const element = id => document.getElementById(id);
-const storageKey = 'ielts-study-workbench.v1';
+const storageKey = 'ielts-study-workbench.records';
+const legacyKey = 'ielts-study-workbench.v1';
 const player = element('player');
 const localAudio = new Map();
 const blind = new Set();
@@ -21,32 +22,38 @@ function storageWarning() {
 
 function restore() {
   try {
-    const saved = localStorage.getItem(storageKey);
-    if (saved) {
-      const items = JSON.parse(saved);
-      if (!Array.isArray(items) || !items.length || !items.every(c => c && Array.isArray(c.history))) {
-        throw new Error('Invalid practice data');
-      }
-      return items;
-    }
+    const saved = localStorage.getItem(storageKey) ?? localStorage.getItem(legacyKey);
+    if (saved) return Records.parse(saved);
   } catch {
     persistent = false;
     storageWarning();
   }
-  return Practice.examples();
+  return Records.empty();
 }
 
-let cards = restore();
+const data = restore();
+let cards = [];
 
-function save() {
-  if (!persistent) return;
+function save(next = data) {
+  if (!persistent) return false;
   try {
-    localStorage.setItem(storageKey, JSON.stringify(cards));
+    localStorage.setItem(storageKey, JSON.stringify(next));
+    return true;
   } catch {
     storageWarning();
-    notify('本次保存未完成，请导出复盘。');
+    notify('浏览器存储空间不足，请先备份 JSON。');
+    return false;
   }
 }
+
+function scope(personal) {
+  element('scope').value = personal ? 'personal' : 'examples';
+  cards = data.cards.filter(card => Records.isDemo(card) !== personal);
+  onlyMisses = false;
+  show(cards.find(card => !card.history.length) || cards.find(Practice.pending) || cards[0]);
+}
+
+element('scope').onchange = event => scope(event.target.value === 'personal');
 
 function visibleCards() {
   return onlyMisses ? cards.filter(Practice.pending) : cards;
@@ -94,6 +101,13 @@ function configureAudio() {
 function show(card) {
   current = card;
   updateList();
+  element('empty').hidden = Boolean(card);
+  element('exercise').hidden = !card;
+  element('remove').hidden = !card || Records.isDemo(card);
+  if (!card) {
+    player.pause();
+    return;
+  }
   const last = Practice.latest(card);
   const checking = Boolean(last && !blind.has(card.id));
   element('section').textContent = Practice.label(card) + ' · ' + card.type;
@@ -204,9 +218,9 @@ element('file').onchange = async event => {
   try {
     if (file.size > 1024 * 1024) throw new Error('CSV 大于 1 MiB，请分批导入。');
     const content = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
-    const added = Practice.importCards(content, cards);
-    cards.push(...added);
-    onlyMisses = false;
+    const added = Practice.importCards(content, data.cards);
+    data.cards.push(...added);
+    scope(true);
     notify('已导入 ' + added.length + ' 题。');
     save();
     show(added[0]);
@@ -215,13 +229,65 @@ element('file').onchange = async event => {
   }
 };
 
-element('export').onclick = () => {
-  const text = Practice.markdown(cards);
+function download(text, name, type) {
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([text], { type: 'text/markdown;charset=utf-8' }));
-  link.download = 'study-review-' + new Date().toISOString().slice(0, 10) + '.md';
+  link.href = URL.createObjectURL(new Blob([text], { type }));
+  link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+function datedFile(prefix, ext) {
+  return prefix + '-' + new Date().toISOString().slice(0, 10) + ext;
+}
+
+element('export').onclick = () => download(Practice.markdown(cards), datedFile('study-review', '.md'), 'text/markdown;charset=utf-8');
+element('backup').onclick = () => download(JSON.stringify(data), datedFile('study-backup', '.json'), 'application/json');
+element('restore').onclick = () => element('json').click();
+element('cancel').onclick = () => element('preview').close();
+
+function applyBackup(next) {
+  if (!save(next)) {
+    element('preview').close();
+    notify('未能写入备份。请检查浏览器的存储权限或可用空间。');
+    return;
+  }
+  location.reload();
+}
+
+element('json').onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  try {
+    if (file.size > 32 * 1024 * 1024) throw new Error('备份超过 32 MiB。');
+    const incoming = Records.parse(new TextDecoder('utf-8', {fatal:true}).decode(await file.arrayBuffer()));
+    const report = Records.merge(data, incoming);
+    const count = incoming.cards.reduce((total, card) => total + card.history.length, 0);
+    const other = Object.values(incoming.collections).reduce((n, rows) => n + rows.length, 0);
+    element('counts').textContent = '备份中有 ' + incoming.cards.length + ' 题（含示例）、' + count + ' 次作答、' + other + ' 条其他记录。';
+    element('changes').textContent = '合并将新增 ' + report.added + ' 条、更新 ' + report.extended +
+      ' 条、保留本地冲突项 ' + report.conflicts + ' 条。替换会覆盖当前全部记录。';
+    element('merge').onclick = () => applyBackup(report.data);
+    element('replace').onclick = () => {
+      if (confirm('确定用备份覆盖全部本地记录？')) applyBackup(incoming);
+    };
+    element('preview').showModal();
+  } catch (error) {
+    notify(error.message);
+  }
 };
 
-show(cards.find(card => !card.history.length) || cards.find(Practice.pending) || cards[0]);
+element('remove').onclick = () => {
+  if (!current || Records.isDemo(current) || !confirm('删除 ' + current.id + ' 的题目、笔记和全部作答？')) return;
+  const remaining = data.cards.filter(item => item !== current);
+  if (!save({ ...data, cards: remaining })) return;
+  data.cards = remaining;
+  if (localAudio.has(current.id)) URL.revokeObjectURL(localAudio.get(current.id));
+  localAudio.delete(current.id);
+  drafts.delete(current.id);
+  blind.delete(current.id);
+  scope(true);
+};
+
+scope(data.cards.some(card => !Records.isDemo(card)));

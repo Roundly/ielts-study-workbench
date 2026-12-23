@@ -81,6 +81,15 @@ textarea { display: block; resize: vertical; margin-bottom: 18px; }
 details { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 14px; }
 summary { cursor: pointer; }
 footer { padding: 30px 0; }
+.bar, .actions { flex-wrap: wrap; }
+select { width: 100%; border: 1px solid #cbd8d0; border-radius: 8px; background: white; padding: 9px; font: inherit; color: inherit; }
+#scope { margin-bottom: 12px; }
+aside > label:first-child { margin-top: 0; }
+#remove { display: block; margin: 18px 0 0 12px; color: #993f23; }
+#remove[hidden] { display: none; }
+dialog { max-width: min(550px, 92vw); padding: 24px; color: var(--ink); border: 1px solid var(--line); border-radius: 16px; }
+dialog::backdrop { background: #14272066; }
+dialog p { margin-bottom: 16px; }
 @media (max-width: 760px) {
   .desk { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .heading { margin: 22px 0 15px; gap: 4px; }
