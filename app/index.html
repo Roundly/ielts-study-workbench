@@ -9,6 +9,7 @@
   <script defer src="practice.js"></script>
   <script defer src="records.js"></script>
   <script defer src="words.js"></script>
+  <script defer src="writing.js"></script>
   <script defer src="desk.js"></script>
 </head>
 <body>
@@ -29,6 +30,7 @@
     <div class="tabs actions" aria-label="学习模块">
       <button data-view="practice" aria-pressed="true">听读</button>
       <button data-view="words" aria-pressed="false">词汇</button>
+      <button data-view="writing" aria-pressed="false">写作</button>
     </div>
     <p id="notice" role="status" hidden></p>
     <section id="practice" class="panel">
@@ -124,6 +126,34 @@
             <button class="primary" id="advance">下一词</button>
           </div>
           <details id="vocab-list"><summary>查看词条与来源</summary><ol id="lexicon"></ol></details>
+        </article>
+      </div>
+    </section>
+    <section id="writing" class="panel" hidden>
+      <div class="heading"><h1>大小作文对照练习</h1></div>
+      <div class="desk">
+        <aside class="stack">
+          <div class="actions"><button id="task1">新建 Task 1</button><button id="task2">新建 Task 2</button></div>
+          <label>练习记录<select id="essays"></select></label>
+          <div class="stack" id="writing-tools" hidden>
+            <p class="accent" id="clock" role="timer"></p>
+            <button id="countdown">开始计时</button>
+            <h3>交稿前自查</h3>
+            <div id="checklist"></div>
+          </div>
+        </aside>
+        <article id="writing-start">新建练习会载入一道自编题，可以直接替换成自己的题干。</article>
+        <article class="stack" id="drafts" hidden>
+          <label>题干和图表数据<textarea rows="5" maxlength="6000" id="brief"></textarea></label>
+          <label>本机题图（可选）<input type="file" id="chart" accept="image/png,image/jpeg,image/webp"></label>
+          <p class="muted" id="chart-note"></p>
+          <img hidden id="chart-img" alt="作文题图">
+          <label>提纲<textarea rows="3" id="outline" maxlength="8000"></textarea><span id="outline-size"></span></label>
+          <div class="cols">
+            <label>限时初稿<textarea rows="14" id="draft" maxlength="30000" lang="en"></textarea><span id="draft-size"></span></label>
+            <label>修订稿<textarea rows="14" id="revision" maxlength="30000" lang="en"></textarea><span id="revision-size"></span></label>
+          </div>
+          <div class="actions"><button id="copy-draft">复制初稿到修订区</button><button id="essay-export">导出本篇 TXT</button></div>
         </article>
       </div>
     </section>
