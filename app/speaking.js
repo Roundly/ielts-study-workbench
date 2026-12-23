@@ -185,6 +185,7 @@ else {
     $('stop-record').onclick = stop;
     $('record').onclick = async () => {
       if (!validQuestion()) return;
+      $('listen').pause();
       if (active) open(Speaking.again(snapshot()));
       let stream;
       const chunks = [];

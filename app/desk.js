@@ -37,7 +37,10 @@ const data = restore();
 let cards = [];
 
 function save(next = data) {
-  if (!persistent) return false;
+  if (!persistent) {
+    notify('浏览器存储不可用或已有记录无法读取，本次更改仅在页面内。请先导出 JSON。');
+    return false;
+  }
   try {
     localStorage.setItem(storageKey, JSON.stringify(next));
     return true;

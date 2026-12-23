@@ -123,3 +123,9 @@ input[type=checkbox] { width: auto; margin-right: 8px; accent-color: var(--green
   .cols { grid-template-columns: minmax(0,1fr); }
   .tabs button { padding: 8px 12px; }
 }
+#briefing, #why { white-space: pre-line; }
+#days section { border-top: 1px solid var(--line); padding-top: 16px; }
+#days label { margin: 8px 0; font-weight: 450; }
+#days label:has(input:checked) { color: var(--soft); text-decoration: line-through; }
+#listen { max-width: 100%; }
+#brief { font-family: ui-monospace, monospace; }

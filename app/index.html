@@ -12,6 +12,7 @@
   <script defer src="writing.js"></script>
   <script defer src="speaking.js"></script>
   <script defer src="topics.js"></script>
+  <script defer src="plan.js"></script>
   <script defer src="desk.js"></script>
 </head>
 <body>
@@ -35,6 +36,7 @@
       <button data-view="writing" aria-pressed="false">写作</button>
       <button data-view="speaking" aria-pressed="false">口语</button>
       <button data-view="topics" aria-pressed="false">题季</button>
+      <button data-view="plan" aria-pressed="false">排期</button>
     </div>
     <p id="notice" role="status" hidden></p>
     <section id="practice" class="panel">
@@ -206,6 +208,27 @@
           <p>题季和来源由导入者提供。「字段齐全」仅表示信息完整，仍需自行核对原文。切换筛选会保留练习记录。</p>
           <div id="topics-list" class="stack"></div>
           <button id="more-topics" hidden>再显示 30 条</button>
+        </article>
+      </div>
+    </section>
+    <section id="plan" class="panel" hidden>
+      <div class="heading"><h1>七天练习安排</h1></div>
+      <div class="desk">
+        <form id="settings" class="stack">
+          <label>考试日（不安排新练习）<input type="date" id="exam" required></label>
+          <p>每天可用分钟数 · 可填 0 休息</p>
+          <div class="cols" id="budgets"></div>
+          <p>单项目标 · 近一次成绩可留空</p>
+          <div id="targets" class="stack"></div>
+          <button class="primary">按今天的进度重排</button>
+          <p class="muted">勾选完成后会保留已用时间。错过的任务会在重排时优先考虑，预算不够时先做最需要复习的几项。</p>
+        </form>
+        <article class="stack">
+          <p id="why" role="status"></p>
+          <div class="stack" id="days"></div>
+          <h2>考前速览</h2>
+          <p id="briefing"></p>
+          <button id="plan-export">下载安排和速览 TXT</button>
         </article>
       </div>
     </section>
